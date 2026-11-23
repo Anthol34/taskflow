@@ -13,7 +13,11 @@ class TaskFlowApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
-        Provider<TaskRepository>(create: (_) => LocalTaskRepository()),
+        Provider<TaskApiService>(create: (_) => TaskApiService()),
+        Provider<TaskRepository>(
+          create: (context) =>
+              RemoteTaskRepository(apiService: context.read<TaskApiService>()),
+        ),
         ChangeNotifierProvider<TasksViewModel>(
           create: (context) =>
               TasksViewModel(repository: context.read<TaskRepository>()),

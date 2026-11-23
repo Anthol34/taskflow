@@ -1,4 +1,7 @@
 import '../domain/task.dart';
+import 'task_api_service.dart';
+
+export 'task_api_service.dart';
 
 const demoTasks = [
   Task(
@@ -46,10 +49,40 @@ const demoTasks = [
 abstract class TaskRepository {
   Future<List<Task>> getTasks();
   Future<Task?> getTaskById(int id);
+  int? get lastStatusCode;
+}
+
+class RemoteTaskRepository implements TaskRepository {
+  RemoteTaskRepository({required this.apiService});
+
+  final TaskApiService apiService;
+  int? _lastStatusCode;
+
+  @override
+  int? get lastStatusCode => _lastStatusCode;
+
+  @override
+  Future<List<Task>> getTasks() async {
+    final result = await apiService.getTasks();
+    _lastStatusCode = result.statusCode;
+    return result.tasks;
+  }
+
+  @override
+  Future<Task?> getTaskById(int id) async {
+    try {
+      return await apiService.getTaskById(id);
+    } catch (_) {
+      return null;
+    }
+  }
 }
 
 class LocalTaskRepository implements TaskRepository {
   final List<Task> _tasks = demoTasks;
+
+  @override
+  int? get lastStatusCode => 200;
 
   @override
   Future<List<Task>> getTasks() async {

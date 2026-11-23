@@ -13,10 +13,12 @@ class TasksViewModel extends ChangeNotifier {
   List<Task> _tasks = [];
   bool _isLoading = false;
   String? _errorMessage;
+  int? _statusCode;
 
   List<Task> get tasks => _tasks;
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
+  int? get statusCode => _statusCode;
 
   Future<void> loadTasks() async {
     _isLoading = true;
@@ -25,6 +27,7 @@ class TasksViewModel extends ChangeNotifier {
 
     try {
       _tasks = await repository.getTasks();
+      _statusCode = repository.lastStatusCode;
     } catch (e) {
       _errorMessage = 'Error al cargar las tareas: $e';
     } finally {

@@ -19,10 +19,12 @@ class Task {
     return Task(
       id: json['id'] as int,
       title: json['title'] as String,
-      description: json['description'] as String,
-      priority: json['priority'] as String,
-      isCompleted: json['isCompleted'] as bool,
-      userId: json['userId'] as int,
+      description:
+          json['description'] as String? ?? 'Sin descripción adicional',
+      priority: json['priority'] as String? ?? 'Media',
+      isCompleted:
+          json['isCompleted'] as bool? ?? json['completed'] as bool? ?? false,
+      userId: json['userId'] as int? ?? 1,
     );
   }
 
