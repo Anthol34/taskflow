@@ -17,7 +17,9 @@ class TaskListScreen extends StatelessWidget {
         title: const Text('Mis tareas'),
         centerTitle: true,
         actions: [
-          if (viewModel.statusCode != null)
+          if (viewModel.statusCode != null &&
+              !viewModel.isLoading &&
+              viewModel.errorMessage == null)
             Padding(
               padding: const EdgeInsets.only(right: 8),
               child: Center(
@@ -44,59 +46,102 @@ class TaskListScreen extends StatelessWidget {
             ),
           IconButton(
             icon: const Icon(Icons.refresh),
-            tooltip: 'Recargar tareas',
-            onPressed: viewModel.isLoading ? null : () => viewModel.loadTasks(),
+            tooltip: 'Actualizar tareas',
+            onPressed: viewModel.isLoading
+                ? null
+                : () => context.read<TasksViewModel>().loadTasks(),
           ),
         ],
       ),
-      body: viewModel.isLoading
-          ? const Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  CircularProgressIndicator(),
-                  SizedBox(height: 16),
-                  Text('Consultando tareas desde API...'),
-                ],
+      body: _buildBody(context, viewModel),
+    );
+  }
+
+  Widget _buildBody(BuildContext context, TasksViewModel viewModel) {
+    if (viewModel.isLoading) {
+      return const Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            CircularProgressIndicator(),
+            SizedBox(height: 16),
+            Text('Consultando tareas desde la API...'),
+          ],
+        ),
+      );
+    }
+
+    if (viewModel.errorMessage != null) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.error_outline, size: 48, color: Colors.red),
+              const SizedBox(height: 16),
+              Text(
+                viewModel.errorMessage!,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.titleMedium,
               ),
-            )
-          : viewModel.errorMessage != null
-          ? Center(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Icon(
-                      Icons.error_outline,
-                      size: 48,
-                      color: Colors.red,
-                    ),
-                    const SizedBox(height: 16),
-                    Text(viewModel.errorMessage!, textAlign: TextAlign.center),
-                    const SizedBox(height: 16),
-                    FilledButton.tonal(
-                      onPressed: () => viewModel.loadTasks(),
-                      child: const Text('Reintentar'),
-                    ),
-                  ],
-                ),
+              const SizedBox(height: 8),
+              const Text(
+                'Verifica tu conexión a internet e inténtalo nuevamente.',
+                textAlign: TextAlign.center,
               ),
-            )
-          : RefreshIndicator(
-              onRefresh: () => viewModel.loadTasks(),
-              child: ListView.builder(
-                padding: const EdgeInsets.all(16),
-                itemCount: viewModel.tasks.length,
-                itemBuilder: (context, index) {
-                  final task = viewModel.tasks[index];
-                  return TaskCard(
-                    task: task,
-                    onTap: () => context.push('/task/${task.id}'),
-                  );
-                },
+              const SizedBox(height: 16),
+              FilledButton.tonalIcon(
+                onPressed: () => context.read<TasksViewModel>().loadTasks(),
+                icon: const Icon(Icons.refresh),
+                label: const Text('Reintentar'),
               ),
-            ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    if (viewModel.isEmpty) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.inbox_outlined, size: 48, color: Colors.grey),
+              const SizedBox(height: 16),
+              Text(
+                'Todavía no hay tareas para mostrar.',
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              const SizedBox(height: 16),
+              FilledButton.tonalIcon(
+                onPressed: () => context.read<TasksViewModel>().loadTasks(),
+                icon: const Icon(Icons.sync),
+                label: const Text('Actualizar'),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return RefreshIndicator(
+      onRefresh: () => context.read<TasksViewModel>().loadTasks(),
+      child: ListView.builder(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.all(16),
+        itemCount: viewModel.tasks.length,
+        itemBuilder: (context, index) {
+          final task = viewModel.tasks[index];
+          return TaskCard(
+            task: task,
+            onTap: () => context.push('/task/${task.id}'),
+          );
+        },
+      ),
     );
   }
 }

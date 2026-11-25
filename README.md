@@ -223,3 +223,22 @@ Para la integración con el backend remoto, se establecen las siguientes operaci
    # En dispositivo Android conectado
    flutter run
    ```
+
+---
+
+## 🔄 9. Estados asíncronos y verificación de flujo (Sesión 8)
+
+La pantalla principal (`TaskListScreen`) consume `TasksViewModel` mediante `context.watch` para renderizar los cuatro estados explícitos de una consulta remota y utiliza `context.read` para disparar `loadTasks()` sin crear suscripciones innecesarias:
+
+| Estado | Condición en `TasksViewModel` | Comportamiento en interfaz |
+|---|---|---|
+| **Carga** | `isLoading == true` | Muestra `CircularProgressIndicator` con mensaje de consulta y bloquea peticiones simultáneas (`if (_isLoading) return;`). |
+| **Éxito** | `!isLoading && errorMessage == null && tasks.isNotEmpty` | Renderiza la lista con `TaskCard`, badge de estado `HTTP 200` y `RefreshIndicator` deslizable. |
+| **Vacío** | `isEmpty` (`!isLoading && errorMessage == null && tasks.isEmpty`) | Muestra `'Todavía no hay tareas para mostrar.'` y el botón **Actualizar**. |
+| **Error** | `errorMessage != null` | Muestra `'No se pudieron cargar las tareas.'` (detalle técnico registrado con `debugPrint`) y el botón **Reintentar**. |
+
+### Cómo se provocó y comprobó cada estado:
+1. **Éxito**: Ejecución normal con conexión a internet consultando `GET /todos?_limit=10` en `TaskApiService`; se verificó el listado remoto y la navegación al detalle de una tarea por su `id`.
+2. **Carga**: Se observó el indicador durante la solicitud inicial y mediante limitación de ancho de banda (*Slow 3G* en DevTools del navegador) para confirmar que el botón de recarga se deshabilita mientras la petición sigue en curso.
+3. **Vacío**: Se simuló una respuesta válida sin elementos (`[]` con código `200 OK`, equivalente a consultar un `userId` inexistente como `9999`), comprobando que se distingue del error mostrando el mensaje de lista vacía y el botón **Actualizar**.
+4. **Error y Reintento**: Se cortó temporalmente la conexión de red (*Offline* en DevTools) y se pulsó el botón de recarga para verificar la pantalla de error; luego se restableció la red y se presionó **Reintentar**, recuperando la lista completa sin reiniciar la aplicación.
