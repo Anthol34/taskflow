@@ -242,3 +242,19 @@ La pantalla principal (`TaskListScreen`) consume `TasksViewModel` mediante `cont
 2. **Carga**: Se observó el indicador durante la solicitud inicial y mediante limitación de ancho de banda (*Slow 3G* en DevTools del navegador) para confirmar que el botón de recarga se deshabilita mientras la petición sigue en curso.
 3. **Vacío**: Se simuló una respuesta válida sin elementos (`[]` con código `200 OK`, equivalente a consultar un `userId` inexistente como `9999`), comprobando que se distingue del error mostrando el mensaje de lista vacía y el botón **Actualizar**.
 4. **Error y Reintento**: Se cortó temporalmente la conexión de red (*Offline* en DevTools) y se pulsó el botón de recarga para verificar la pantalla de error; luego se restableció la red y se presionó **Reintentar**, recuperando la lista completa sin reiniciar la aplicación.
+
+---
+
+## 📝 10. Formulario de nueva tarea y validaciones (Sesión 9)
+
+Se implementó la pantalla [`TaskFormScreen`](lib/features/tasks/presentation/task_form_screen.dart) conectada a la ruta `/new` mediante `GoRouter` y accesible desde el botón flotante **Nueva tarea** en `TaskListScreen`:
+
+- **Validación con `Form` y `GlobalKey<FormState>`**:
+  - **Título obligatorio**: rechaza entradas vacías (`'Ingresa un título para la tarea.'`) o menores a 3 caracteres (`'El título debe tener al menos 3 caracteres.'`).
+  - **Descripción opcional**: campo multilínea con `TextEditingController`.
+  - **Selector de prioridad**: `DropdownButtonFormField<String>` con opciones `Alta`, `Media` y `Baja` (valor inicial `Media`) y validación obligatoria.
+  - **Fecha límite opcional**: selección mediante `showDatePicker` sin exigirla para guardar, con opción para limpiar la fecha elegida.
+- **Retorno de borrador (`TaskDraft`)**:
+  - **Guardar** valida el formulario y devuelve el `TaskDraft` con `context.pop(draft)`, mostrando un `SnackBar` de confirmación en el listado.
+  - **Cancelar** cierra el formulario sin devolver borrador ni mostrar notificaciones.
+  - En ambos casos, los controladores de texto se liberan correctamente en `dispose()`.
