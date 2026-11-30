@@ -258,3 +258,16 @@ Se implementó la pantalla [`TaskFormScreen`](lib/features/tasks/presentation/ta
   - **Guardar** valida el formulario y devuelve el `TaskDraft` con `context.pop(draft)`, mostrando un `SnackBar` de confirmación en el listado.
   - **Cancelar** cierra el formulario sin devolver borrador ni mostrar notificaciones.
   - En ambos casos, los controladores de texto se liberan correctamente en `dispose()`.
+
+---
+
+## 🔄 11. Operaciones CRUD remotas y persistencia simulada (Sesión 10)
+
+Se completó el ciclo **CRUD** conectando la interfaz con `TaskApiService`, `TaskRepository` y `TasksViewModel`:
+
+- **Crear (`POST /todos`)**: Al guardar un borrador válido en `TaskFormScreen`, `TaskListScreen` llama a `TasksViewModel.createTask(...)` y solo muestra el `SnackBar` `'Tarea creada'` después de confirmar la respuesta HTTP (`await`).
+- **Editar (`PATCH /todos/:id`)**: Desde `TaskDetailScreen` es posible editar el título mediante un `AlertDialog` o alternar el estado entre *pendiente* y *completada*.
+- **Eliminar (`DELETE /todos/:id`)**: La acción **Eliminar** solicita confirmación previa mediante `AlertDialog` (`Cancelar` / `Eliminar`); solo si el usuario confirma y la petición responde correctamente se retira del listado y se regresa a la lista con aviso `SnackBar`.
+
+> **Nota sobre la API de práctica (`JSONPlaceholder`):**  
+> `JSONPlaceholder` **simula las operaciones de escritura** (`POST`, `PATCH` y `DELETE` devuelven códigos exitosos `201`/`200`), pero **no persiste los cambios en su base de datos**. Por ello, `RemoteTaskRepository` y `TasksViewModel` mantienen los cambios en memoria durante la sesión actual; al recargar manualmente (`Actualizar`) o reiniciar la aplicación, el servidor vuelve a devolver los registros originales. Asimismo, descripción y prioridad se conservan localmente ya que `/todos` solo maneja `id`, `title`, `completed` y `userId`.

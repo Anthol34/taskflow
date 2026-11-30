@@ -8,10 +8,7 @@ final appRouter = GoRouter(
   routes: [
     GoRoute(path: '/', builder: (context, state) => const TaskListScreen()),
     GoRoute(path: '/new', builder: (context, state) => const TaskFormScreen()),
-    GoRoute(
-      path: '/new',
-      builder: (context, state) => const TaskFormScreen(),
-    ),
+    GoRoute(path: '/new', builder: (context, state) => const TaskFormScreen()),
     GoRoute(
       path: '/task/:id',
       builder: (context, state) {

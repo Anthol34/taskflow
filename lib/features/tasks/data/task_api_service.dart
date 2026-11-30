@@ -55,6 +55,53 @@ class TaskApiService {
     }
   }
 
+  Future<Task> createTask(String title, {int userId = 1}) async {
+    try {
+      final response = await _dio.post<Map<String, dynamic>>(
+        '/todos',
+        data: {'title': title, 'completed': false, 'userId': userId},
+      );
+      debugPrint(
+        'TaskApiService: POST /todos -> Status ${response.statusCode}',
+      );
+      final json = response.data;
+      if (json == null) {
+        throw const FormatException('Respuesta vacía al crear la tarea.');
+      }
+      return Task.fromJson(json);
+    } on DioException catch (e) {
+      debugPrint('TaskApiService Error (POST): ${e.message}');
+      throw Exception('Fallo al crear la tarea: ${e.message}');
+    }
+  }
+
+  Future<void> updateTask(Task task) async {
+    try {
+      final response = await _dio.patch(
+        '/todos/${task.id}',
+        data: {'title': task.title, 'completed': task.isCompleted},
+      );
+      debugPrint(
+        'TaskApiService: PATCH /todos/${task.id} -> Status ${response.statusCode}',
+      );
+    } on DioException catch (e) {
+      debugPrint('TaskApiService Error (PATCH): ${e.message}');
+      throw Exception('Fallo al actualizar la tarea: ${e.message}');
+    }
+  }
+
+  Future<void> deleteTask(int id) async {
+    try {
+      final response = await _dio.delete('/todos/$id');
+      debugPrint(
+        'TaskApiService: DELETE /todos/$id -> Status ${response.statusCode}',
+      );
+    } on DioException catch (e) {
+      debugPrint('TaskApiService Error (DELETE): ${e.message}');
+      throw Exception('Fallo al eliminar la tarea: ${e.message}');
+    }
+  }
+
   Future<Task> getTaskById(int id) async {
     try {
       final response = await _dio.get('/todos/$id');

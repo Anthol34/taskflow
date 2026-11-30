@@ -49,6 +49,9 @@ const demoTasks = [
 abstract class TaskRepository {
   Future<List<Task>> getTasks();
   Future<Task?> getTaskById(int id);
+  Future<Task> createTask(String title, String description, String priority);
+  Future<void> updateTask(Task task);
+  Future<void> deleteTask(int id);
   int? get lastStatusCode;
 }
 
@@ -57,6 +60,7 @@ class RemoteTaskRepository implements TaskRepository {
 
   final TaskApiService apiService;
   int? _lastStatusCode;
+  List<Task> _tasks = [];
 
   @override
   int? get lastStatusCode => _lastStatusCode;
@@ -65,7 +69,8 @@ class RemoteTaskRepository implements TaskRepository {
   Future<List<Task>> getTasks() async {
     final result = await apiService.getTasks();
     _lastStatusCode = result.statusCode;
-    return result.tasks;
+    _tasks = List.of(result.tasks);
+    return List.unmodifiable(_tasks);
   }
 
   @override
@@ -76,10 +81,50 @@ class RemoteTaskRepository implements TaskRepository {
       return null;
     }
   }
+
+  @override
+  Future<Task> createTask(
+    String title,
+    String description,
+    String priority,
+  ) async {
+    final response = await apiService.createTask(title);
+    final hasCollision = _tasks.any((t) => t.id == response.id);
+    final assignedId = hasCollision
+        ? (_tasks.map((t) => t.id).reduce((a, b) => a > b ? a : b) + 1)
+        : response.id;
+    final task = Task(
+      id: assignedId,
+      title: title,
+      description: description.isEmpty
+          ? 'Sin descripción adicional'
+          : description,
+      priority: priority,
+      isCompleted: false,
+      userId: response.userId,
+    );
+    _tasks = [..._tasks, task];
+    return task;
+  }
+
+  @override
+  Future<void> updateTask(Task task) async {
+    await apiService.updateTask(task);
+    _tasks = [
+      for (final item in _tasks)
+        if (item.id == task.id) task else item,
+    ];
+  }
+
+  @override
+  Future<void> deleteTask(int id) async {
+    await apiService.deleteTask(id);
+    _tasks = _tasks.where((task) => task.id != id).toList();
+  }
 }
 
 class LocalTaskRepository implements TaskRepository {
-  final List<Task> _tasks = demoTasks;
+  final List<Task> _tasks = List.of(demoTasks);
 
   @override
   int? get lastStatusCode => 200;
@@ -96,5 +141,41 @@ class LocalTaskRepository implements TaskRepository {
     } catch (_) {
       return null;
     }
+  }
+
+  @override
+  Future<Task> createTask(
+    String title,
+    String description,
+    String priority,
+  ) async {
+    final nextId = _tasks.isEmpty
+        ? 1
+        : _tasks.map((task) => task.id).reduce((a, b) => a > b ? a : b) + 1;
+    final task = Task(
+      id: nextId,
+      title: title,
+      description: description.isEmpty
+          ? 'Sin descripción adicional'
+          : description,
+      priority: priority,
+      isCompleted: false,
+      userId: 1,
+    );
+    _tasks.add(task);
+    return task;
+  }
+
+  @override
+  Future<void> updateTask(Task task) async {
+    final index = _tasks.indexWhere((item) => item.id == task.id);
+    if (index != -1) {
+      _tasks[index] = task;
+    }
+  }
+
+  @override
+  Future<void> deleteTask(int id) async {
+    _tasks.removeWhere((task) => task.id == id);
   }
 }
