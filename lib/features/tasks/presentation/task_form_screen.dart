@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
+
+import '../../../core/task_failure.dart';
+import 'tasks_view_model.dart';
 
 class TaskDraft {
   const TaskDraft(this.title, this.description, this.priority, [this.dueDate]);
@@ -54,19 +58,45 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
     });
   }
 
-  void _submit() {
+  Future<void> _submit() async {
+    final viewModel = context.read<TasksViewModel>();
+    if (viewModel.isSaving) return;
     if (!_formKey.currentState!.validate()) return;
+
     final draft = TaskDraft(
       _titleController.text.trim(),
       _descriptionController.text.trim(),
       _priority,
       _dueDate,
     );
-    context.pop(draft);
+
+    try {
+      await viewModel.createTask(
+        draft.title,
+        draft.description,
+        draft.priority,
+      );
+      if (mounted) {
+        context.pop(draft);
+      }
+    } on TaskFailure catch (failure) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(failure.message)));
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('No se pudo crear la tarea.')),
+        );
+      }
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    final isSaving = context.watch<TasksViewModel>().isSaving;
+
     return Scaffold(
       appBar: AppBar(title: const Text('Nueva tarea'), centerTitle: true),
       body: Form(
@@ -76,6 +106,7 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
           children: [
             TextFormField(
               controller: _titleController,
+              enabled: !isSaving,
               textInputAction: TextInputAction.next,
               decoration: const InputDecoration(
                 labelText: 'Título',
@@ -97,6 +128,7 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
             const SizedBox(height: 16),
             TextFormField(
               controller: _descriptionController,
+              enabled: !isSaving,
               decoration: const InputDecoration(
                 labelText: 'Descripción (opcional)',
                 hintText: 'Detalla los pasos o criterios de la tarea',
@@ -126,11 +158,13 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
                 }
                 return null;
               },
-              onChanged: (value) {
-                setState(() {
-                  _priority = value ?? 'Media';
-                });
-              },
+              onChanged: isSaving
+                  ? null
+                  : (value) {
+                      setState(() {
+                        _priority = value ?? 'Media';
+                      });
+                    },
             ),
             const SizedBox(height: 16),
             InputDecorator(
@@ -156,11 +190,13 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
                   if (_dueDate != null)
                     IconButton(
                       tooltip: 'Quitar fecha',
-                      onPressed: () => setState(() => _dueDate = null),
+                      onPressed: isSaving
+                          ? null
+                          : () => setState(() => _dueDate = null),
                       icon: const Icon(Icons.clear),
                     ),
                   TextButton(
-                    onPressed: _pickDate,
+                    onPressed: isSaving ? null : _pickDate,
                     child: Text(_dueDate != null ? 'Cambiar' : 'Elegir fecha'),
                   ),
                 ],
@@ -171,16 +207,22 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
               children: [
                 Expanded(
                   child: OutlinedButton(
-                    onPressed: () => context.pop(),
+                    onPressed: isSaving ? null : () => context.pop(),
                     child: const Text('Cancelar'),
                   ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: FilledButton.icon(
-                    onPressed: _submit,
-                    icon: const Icon(Icons.check),
-                    label: const Text('Guardar'),
+                    onPressed: isSaving ? null : _submit,
+                    icon: isSaving
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.check),
+                    label: Text(isSaving ? 'Guardando...' : 'Guardar'),
                   ),
                 ),
               ],

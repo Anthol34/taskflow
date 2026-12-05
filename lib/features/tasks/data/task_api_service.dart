@@ -37,21 +37,23 @@ class TaskApiService {
 
       debugPrint('TaskApiService: GET /todos -> Status ${response.statusCode}');
 
-      if (response.statusCode == 200) {
-        final List<dynamic> data = response.data as List<dynamic>;
-        final tasks = data
-            .map((item) => Task.fromJson(item as Map<String, dynamic>))
-            .toList();
-        return TaskApiResponse(
-          tasks: tasks,
-          statusCode: response.statusCode ?? 200,
-        );
-      } else {
-        throw Exception('Error del servidor: Código ${response.statusCode}');
+      final data = response.data;
+      if (data is! List<dynamic>) {
+        throw const FormatException('Formato de listado inválido.');
       }
+
+      final tasks = data
+          .map((item) => Task.fromJson(item as Map<String, dynamic>))
+          .toList();
+      return TaskApiResponse(
+        tasks: tasks,
+        statusCode: response.statusCode ?? 200,
+      );
     } on DioException catch (e) {
-      debugPrint('TaskApiService Error: ${e.message}');
-      throw Exception('Fallo en la conexión: ${e.message}');
+      debugPrint(
+        'TaskApiService Error (GET): ${e.type} · ${e.response?.statusCode} · ${e.message}',
+      );
+      rethrow;
     }
   }
 
@@ -70,8 +72,10 @@ class TaskApiService {
       }
       return Task.fromJson(json);
     } on DioException catch (e) {
-      debugPrint('TaskApiService Error (POST): ${e.message}');
-      throw Exception('Fallo al crear la tarea: ${e.message}');
+      debugPrint(
+        'TaskApiService Error (POST): ${e.type} · ${e.response?.statusCode} · ${e.message}',
+      );
+      rethrow;
     }
   }
 
@@ -85,8 +89,10 @@ class TaskApiService {
         'TaskApiService: PATCH /todos/${task.id} -> Status ${response.statusCode}',
       );
     } on DioException catch (e) {
-      debugPrint('TaskApiService Error (PATCH): ${e.message}');
-      throw Exception('Fallo al actualizar la tarea: ${e.message}');
+      debugPrint(
+        'TaskApiService Error (PATCH): ${e.type} · ${e.response?.statusCode} · ${e.message}',
+      );
+      rethrow;
     }
   }
 
@@ -97,8 +103,10 @@ class TaskApiService {
         'TaskApiService: DELETE /todos/$id -> Status ${response.statusCode}',
       );
     } on DioException catch (e) {
-      debugPrint('TaskApiService Error (DELETE): ${e.message}');
-      throw Exception('Fallo al eliminar la tarea: ${e.message}');
+      debugPrint(
+        'TaskApiService Error (DELETE): ${e.type} · ${e.response?.statusCode} · ${e.message}',
+      );
+      rethrow;
     }
   }
 
@@ -109,16 +117,16 @@ class TaskApiService {
         'TaskApiService: GET /todos/$id -> Status ${response.statusCode}',
       );
 
-      if (response.statusCode == 200) {
-        return Task.fromJson(response.data as Map<String, dynamic>);
-      } else {
-        throw Exception(
-          'Error al obtener la tarea $id: Código ${response.statusCode}',
-        );
+      final data = response.data;
+      if (data is! Map<String, dynamic>) {
+        throw const FormatException('Formato de tarea inválido.');
       }
+      return Task.fromJson(data);
     } on DioException catch (e) {
-      debugPrint('TaskApiService Error: ${e.message}');
-      throw Exception('Fallo en la conexión: ${e.message}');
+      debugPrint(
+        'TaskApiService Error (GET/$id): ${e.type} · ${e.response?.statusCode} · ${e.message}',
+      );
+      rethrow;
     }
   }
 }

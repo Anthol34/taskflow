@@ -271,3 +271,20 @@ Se completó el ciclo **CRUD** conectando la interfaz con `TaskApiService`, `Tas
 
 > **Nota sobre la API de práctica (`JSONPlaceholder`):**  
 > `JSONPlaceholder` **simula las operaciones de escritura** (`POST`, `PATCH` y `DELETE` devuelven códigos exitosos `201`/`200`), pero **no persiste los cambios en su base de datos**. Por ello, `RemoteTaskRepository` y `TasksViewModel` mantienen los cambios en memoria durante la sesión actual; al recargar manualmente (`Actualizar`) o reiniciar la aplicación, el servidor vuelve a devolver los registros originales. Asimismo, descripción y prioridad se conservan localmente ya que `/todos` solo maneja `id`, `title`, `completed` y `userId`.
+
+---
+
+## 🛡️ 12. Manejo de errores, excepciones y resiliencia (Sesión 11)
+
+Se fortaleció la capa de datos y presentación para traducir fallos técnicos en mensajes comprensibles y prevenir envíos duplicados:
+
+- **Excepción de dominio [`TaskFailure`](lib/core/task_failure.dart)**: encapsula mensajes claros para la interfaz manteniendo los detalles técnicos en `debugPrint`.
+- **Traducción diferenciada en `RemoteTaskRepository`**:
+  - **Tiempo de espera agotado (`connectionTimeout` / `sendTimeout` / `receiveTimeout`)** → `'El servidor tardó demasiado en responder.'`
+  - **Respuesta HTTP de error (`4xx` / `5xx`)** → `'La API respondió con HTTP <código>.'`
+  - **Fallo de red / sin conexión** → `'Revisa tu conexión a internet.'`
+  - **Datos o JSON inesperados (`FormatException` / `TypeError`)** → `'La API devolvió datos inesperados.'`
+- **Control de envíos concurrentes (`isSaving`)**:
+  - `TasksViewModel` expone `isSaving` e impide ejecutar dos operaciones `createTask`, `updateTask` o `deleteTask` simultáneamente.
+  - En `TaskFormScreen`, el botón **Guardar** se deshabilita mientras `isSaving` sea `true` (`'Guardando...'`) y se rehabilita en `finally`, conservando los datos escritos si ocurre un fallo.
+  - En `TaskDetailScreen`, las acciones de edición y eliminación se bloquean durante el envío y ofrecen **Reintentar** mediante `SnackBarAction` cuando el error es recuperable.
