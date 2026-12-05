@@ -16,6 +16,7 @@ class TasksViewModel extends ChangeNotifier {
   bool _isSaving = false;
   String? _errorMessage;
   int? _statusCode;
+  Future<void>? _inFlightLoad;
 
   List<Task> get tasks => List.unmodifiable(_tasks);
   bool get isLoading => _isLoading;
@@ -24,9 +25,15 @@ class TasksViewModel extends ChangeNotifier {
   int? get statusCode => _statusCode;
   bool get isEmpty => !_isLoading && _errorMessage == null && _tasks.isEmpty;
 
-  Future<void> loadTasks() async {
-    if (_isLoading) return;
+  Future<void> loadTasks() {
+    if (_inFlightLoad != null) return _inFlightLoad!;
+    _inFlightLoad = _performLoad().whenComplete(() {
+      _inFlightLoad = null;
+    });
+    return _inFlightLoad!;
+  }
 
+  Future<void> _performLoad() async {
     _isLoading = true;
     _errorMessage = null;
     notifyListeners();

@@ -288,3 +288,19 @@ Se fortaleció la capa de datos y presentación para traducir fallos técnicos e
   - `TasksViewModel` expone `isSaving` e impide ejecutar dos operaciones `createTask`, `updateTask` o `deleteTask` simultáneamente.
   - En `TaskFormScreen`, el botón **Guardar** se deshabilita mientras `isSaving` sea `true` (`'Guardando...'`) y se rehabilita en `finally`, conservando los datos escritos si ocurre un fallo.
   - En `TaskDetailScreen`, las acciones de edición y eliminación se bloquean durante el envío y ofrecen **Reintentar** mediante `SnackBarAction` cuando el error es recuperable.
+
+---
+
+## 🧪 13. Pruebas unitarias y de widgets (Sesión 12)
+
+Se implementó una suite de pruebas determinista y sin dependencia de red dentro de [`test/`](test/):
+
+- **[`fake_task_repository.dart`](test/fake_task_repository.dart)**: implementación en memoria de `TaskRepository` que permite simular éxito, respuestas vacías, cargas pendientes (`Completer`) y fallos controlados (`TaskFailure`).
+- **[`task_model_test.dart`](test/task_model_test.dart)**: valida la conversión `Task.fromJson` (incluyendo `completed` y valores por defecto) y `Task.copyWith`.
+- **[`tasks_view_model_test.dart`](test/tasks_view_model_test.dart)**: prueba estados de lista vacía, traducción de `TaskFailure` y ciclo CRUD en `TasksViewModel`.
+- **[`task_widgets_test.dart`](test/task_widgets_test.dart)**: verifica validación de formulario en `TaskFormScreen`, estado de carga/vacío en `TaskListScreen` y recuperación tras pulsar **Reintentar** ante un fallo.
+
+Para ejecutar todas las pruebas localmente:
+```bash
+flutter test
+```

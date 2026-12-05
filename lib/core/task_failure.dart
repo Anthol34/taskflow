@@ -6,4 +6,3 @@ class TaskFailure implements Exception {
   @override
   String toString() => message;
 }
-
