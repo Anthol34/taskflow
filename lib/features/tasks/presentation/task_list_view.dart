@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/user_preferences.dart';
 import 'task_card.dart';
 import 'task_form_screen.dart';
 import 'tasks_view_model.dart';
@@ -12,10 +13,23 @@ class TaskListScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final viewModel = context.watch<TasksViewModel>();
+    final userName = context.select<UserPreferencesController?, String?>(
+      (prefs) => prefs?.userName,
+    );
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Mis tareas'),
+        title: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text('Mis tareas'),
+            if (userName != null)
+              Text(
+                'Hola, $userName',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+          ],
+        ),
         centerTitle: true,
         actions: [
           if (viewModel.statusCode != null &&
@@ -51,6 +65,11 @@ class TaskListScreen extends StatelessWidget {
             onPressed: viewModel.isLoading || viewModel.isSaving
                 ? null
                 : () => context.read<TasksViewModel>().loadTasks(),
+          ),
+          IconButton(
+            icon: const Icon(Icons.settings),
+            tooltip: 'Configuración',
+            onPressed: () => context.push('/settings'),
           ),
         ],
       ),

@@ -304,3 +304,19 @@ Para ejecutar todas las pruebas localmente:
 ```bash
 flutter test
 ```
+
+---
+
+## ⚙️ 14. Preferencias locales y configuración (Sesión 13)
+
+Se incorporó persistencia ligera de preferencias no sensibles mediante `shared_preferences` (`SharedPreferencesAsync`):
+
+- **Servicio y controlador ([`user_preferences.dart`](lib/core/user_preferences.dart))**:
+  - `UserPreferences` lee y guarda las claves `user_name` (valor inicial `'Estudiante'`) y `dark_mode` (`false` por defecto).
+  - `UserPreferencesController` (`ChangeNotifier`) expone y actualiza el estado reactivamente al iniciar la aplicación y tras cada cambio.
+- **Pantalla de configuración ([`settings_screen.dart`](lib/core/settings_screen.dart))**:
+  - Accesible desde el icono de engranaje en la barra superior (`/settings`), permite guardar el nombre mostrado (`Hola, <nombre>`) y activar o desactivar el **Modo oscuro**.
+- **Comprobación tras reinicio**: al guardar un nombre y activar una preferencia, cerrar completamente la aplicación y volver a abrirla conserva la configuración cargada desde almacenamiento local.
+
+> **Alcance de persistencia (sin autenticación):**  
+> Esta funcionalidad guarda **preferencias locales de interfaz** (`user_name` y `dark_mode`), **no** representa una sesión autenticada ni almacena tokens o contraseñas, ya que la API de práctica (`JSONPlaceholder`) no requiere inicio de sesión.
