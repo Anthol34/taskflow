@@ -94,4 +94,3 @@ class _TaskSearchControlsState extends State<TaskSearchControls> {
     );
   }
 }
-

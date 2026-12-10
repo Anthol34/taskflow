@@ -156,56 +156,57 @@ void main() {
       },
     );
 
-    testWidgets('búsqueda y filtros muestran sin resultados y permiten limpiar', (
-      tester,
-    ) async {
-      final fake = FakeTaskRepository([
-        const Task(
-          id: 1,
-          title: 'Comprar pan',
-          description: 'Mercado',
-          priority: 'Alta',
-          isCompleted: false,
-          userId: 1,
-        ),
-        const Task(
-          id: 2,
-          title: 'Enviar informe',
-          description: 'Trabajo',
-          priority: 'Media',
-          isCompleted: true,
-          userId: 1,
-        ),
-      ]);
-      final model = TasksViewModel(repository: fake);
-      await model.loadTasks();
+    testWidgets(
+      'búsqueda y filtros muestran sin resultados y permiten limpiar',
+      (tester) async {
+        final fake = FakeTaskRepository([
+          const Task(
+            id: 1,
+            title: 'Comprar pan',
+            description: 'Mercado',
+            priority: 'Alta',
+            isCompleted: false,
+            userId: 1,
+          ),
+          const Task(
+            id: 2,
+            title: 'Enviar informe',
+            description: 'Trabajo',
+            priority: 'Media',
+            isCompleted: true,
+            userId: 1,
+          ),
+        ]);
+        final model = TasksViewModel(repository: fake);
+        await model.loadTasks();
 
-      await tester.pumpWidget(
-        ChangeNotifierProvider<TasksViewModel>.value(
-          value: model,
-          child: const MaterialApp(home: TaskListScreen()),
-        ),
-      );
+        await tester.pumpWidget(
+          ChangeNotifierProvider<TasksViewModel>.value(
+            value: model,
+            child: const MaterialApp(home: TaskListScreen()),
+          ),
+        );
 
-      expect(find.text('Comprar pan'), findsOneWidget);
-      expect(find.text('Enviar informe'), findsOneWidget);
+        expect(find.text('Comprar pan'), findsOneWidget);
+        expect(find.text('Enviar informe'), findsOneWidget);
 
-      await tester.tap(find.text('Solo pendientes'));
-      await tester.pumpAndSettle();
-      expect(find.text('Comprar pan'), findsOneWidget);
-      expect(find.text('Enviar informe'), findsNothing);
+        await tester.tap(find.text('Solo pendientes'));
+        await tester.pumpAndSettle();
+        expect(find.text('Comprar pan'), findsOneWidget);
+        expect(find.text('Enviar informe'), findsNothing);
 
-      await tester.enterText(find.byType(TextField), 'inexistente');
-      await tester.pumpAndSettle();
-      expect(
-        find.text('No hay resultados para estos filtros.'),
-        findsOneWidget,
-      );
+        await tester.enterText(find.byType(TextField), 'inexistente');
+        await tester.pumpAndSettle();
+        expect(
+          find.text('No hay resultados para estos filtros.'),
+          findsOneWidget,
+        );
 
-      await tester.tap(find.text('Limpiar filtros'));
-      await tester.pumpAndSettle();
-      expect(find.text('Comprar pan'), findsOneWidget);
-      expect(find.text('Enviar informe'), findsOneWidget);
-    });
+        await tester.tap(find.text('Limpiar filtros'));
+        await tester.pumpAndSettle();
+        expect(find.text('Comprar pan'), findsOneWidget);
+        expect(find.text('Enviar informe'), findsOneWidget);
+      },
+    );
   });
 }

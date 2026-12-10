@@ -75,7 +75,7 @@ A continuación se presentan las cinco historias de usuario principales que defi
 
 ## 🧱 4. Modelo Principal de Datos (`Task`)
 
-La entidad central del dominio es la clase `Task`, definida en [`lib/task.dart`](lib/task.dart).
+La entidad central del dominio es la clase `Task`, definida en [`lib/features/tasks/domain/task.dart`](lib/features/tasks/domain/task.dart).
 
 ### Atributos del modelo:
 | Campo | Tipo | Descripción |
@@ -335,3 +335,65 @@ Se agregaron controles reactivos de búsqueda y filtrado sobre la lista en memor
 - **Accesibilidad básica**:
   - `tooltip` descriptivos en botones de icono (`Actualizar tareas`, `Configuración`, `Limpiar búsqueda`).
   - `Semantics` y `semanticLabel` en [`TaskCard`](lib/features/tasks/presentation/task_card.dart), acompañando siempre el color con texto (`Completada` / `Pendiente`) e icono distintivo.
+
+---
+
+## 📦 16. Guía de entrega, Arquitectura y Limitaciones (Sesión 15)
+
+### Requisitos del entorno
+- **Flutter SDK** 3.x (con **Dart** `^3.13.7`)
+- **Android SDK** y un emulador o dispositivo físico Android (o **Microsoft Edge** para ejecución Web)
+- **Git**
+
+### Instalación paso a paso
+```bash
+git clone https://github.com/Anthol34/taskflow.git
+cd taskflow
+flutter pub get
+flutter run
+```
+
+### Arquitectura y estructura de carpetas
+Flujo unidireccional de datos:
+```text
+View (Screens / Widgets) → ViewModel (TasksViewModel) → Repository (TaskRepository) → Service (TaskApiService) → API REST
+```
+
+Estructura principal del proyecto:
+- [`lib/main.dart`](lib/main.dart): punto de entrada de la aplicación.
+- [`lib/app/app.dart`](lib/app/app.dart) y [`lib/app/router.dart`](lib/app/router.dart): inyección de dependencias (`MultiProvider`), tema claro/oscuro y rutas con `GoRouter` (`/`, `/new`, `/settings`, `/task/:id`).
+- [`lib/core/`](lib/core/): excepción [`task_failure.dart`](lib/core/task_failure.dart), preferencias locales [`user_preferences.dart`](lib/core/user_preferences.dart), [`settings_screen.dart`](lib/core/settings_screen.dart) y constantes.
+- [`lib/features/tasks/domain/`](lib/features/tasks/domain/): entidad [`task.dart`](lib/features/tasks/domain/task.dart).
+- [`lib/features/tasks/data/`](lib/features/tasks/data/): cliente HTTP [`task_api_service.dart`](lib/features/tasks/data/task_api_service.dart) (`Dio`) y repositorios [`task_repository.dart`](lib/features/tasks/data/task_repository.dart).
+- [`lib/features/tasks/presentation/`](lib/features/tasks/presentation/): [`tasks_view_model.dart`](lib/features/tasks/presentation/tasks_view_model.dart), [`task_list_view.dart`](lib/features/tasks/presentation/task_list_view.dart), [`task_card.dart`](lib/features/tasks/presentation/task_card.dart), [`task_detail_screen.dart`](lib/features/tasks/presentation/task_detail_screen.dart), [`task_form_screen.dart`](lib/features/tasks/presentation/task_form_screen.dart) y [`task_search_controls.dart`](lib/features/tasks/presentation/task_search_controls.dart).
+- [`test/`](test/): pruebas unitarias y de widgets con dobles en memoria (`FakeTaskRepository` e `InMemoryUserPreferences`).
+
+### API real utilizada y limitaciones conocidas
+- **Base URL:** `https://jsonplaceholder.typicode.com`
+- **Endpoints consumidos:** `GET /todos?_limit=10`, `GET /todos/:id`, `POST /todos`, `PATCH /todos/:id`, `DELETE /todos/:id`.
+- **Campos JSON del servicio:** `id`, `title`, `completed` (mapeado a `isCompleted`) y `userId`.
+- **Limitaciones conocidas:**
+  1. `JSONPlaceholder` **simula** las escrituras (`POST`, `PATCH`, `DELETE`): devuelve respuestas exitosas (`201` / `200`), pero **no guarda cambios permanentes** en su servidor al reiniciar o recargar la lista.
+  2. `description`, `priority` y `dueDate` se manejan localmente porque `/todos` no persiste esos atributos.
+  3. No hay autenticación ni tokens de sesión; `SharedPreferencesAsync` almacena únicamente preferencias locales no sensibles (`user_name` y `dark_mode`).
+
+### Comprobaciones de calidad y pruebas
+```bash
+dart format --output=none --set-exit-if-changed lib test
+flutter analyze
+flutter test
+```
+
+### Pantallas y flujos verificados
+- **Listado remoto (`/`):** indicador de carga, tarjetas con estado y prioridad, estado vacío, errores diferenciados (`TaskFailure`) con botón **Reintentar**, búsqueda por título y filtros.
+- **Detalle (`/task/:id`):** edición de título (`PATCH`), cambio de estado completada/pendiente y eliminación con confirmación (`DELETE`).
+- **Formulario (`/new`):** validación de título y prioridad, fecha opcional (`showDatePicker`) y bloqueo de **Guardar** durante envío (`isSaving`).
+- **Configuración (`/settings`):** nombre de usuario y modo oscuro persistidos localmente tras reiniciar.
+
+### Lista de verificación de entrega
+- [x] La app inicia y consulta la API
+- [x] Lista y detalle muestran la tarea correcta
+- [x] Crear, editar y eliminar muestran éxito o error
+- [x] Reintentar recupera una carga fallida
+- [x] Filtros y preferencias funcionan
+- [x] `flutter analyze` y `flutter test` terminan bien
