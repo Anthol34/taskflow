@@ -57,5 +57,50 @@ void main() {
       expect(model.tasks.length, 1);
       expect(model.tasks.first.title, 'Nueva');
     });
+
+    test('filtra por texto, estado y prioridad sin alterar tasks', () async {
+      final items = const [
+        Task(
+          id: 1,
+          title: 'Diseñar UI',
+          description: 'Mockups',
+          priority: 'Alta',
+          isCompleted: false,
+          userId: 1,
+        ),
+        Task(
+          id: 2,
+          title: 'Diseñar API',
+          description: 'Endpoints',
+          priority: 'Media',
+          isCompleted: true,
+          userId: 1,
+        ),
+        Task(
+          id: 3,
+          title: 'Escribir pruebas',
+          description: 'Tests',
+          priority: 'Alta',
+          isCompleted: false,
+          userId: 1,
+        ),
+      ];
+      final model = TasksViewModel(repository: FakeTaskRepository(items));
+      await model.loadTasks();
+
+      model.setQuery('diseñar');
+      expect(model.visibleTasks.length, 2);
+
+      model.setOnlyPending(true);
+      expect(model.visibleTasks.length, 1);
+      expect(model.visibleTasks.first.id, 1);
+
+      model.setPriorityFilter('Baja');
+      expect(model.visibleTasks, isEmpty);
+
+      model.clearFilters();
+      expect(model.visibleTasks.length, 3);
+      expect(model.tasks.length, 3);
+    });
   });
 }

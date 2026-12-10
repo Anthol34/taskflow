@@ -320,3 +320,18 @@ Se incorporó persistencia ligera de preferencias no sensibles mediante `shared_
 
 > **Alcance de persistencia (sin autenticación):**  
 > Esta funcionalidad guarda **preferencias locales de interfaz** (`user_name` y `dark_mode`), **no** representa una sesión autenticada ni almacena tokens o contraseñas, ya que la API de práctica (`JSONPlaceholder`) no requiere inicio de sesión.
+
+---
+
+## 🔍 15. Búsqueda, filtros y accesibilidad (Sesión 14)
+
+Se agregaron controles reactivos de búsqueda y filtrado sobre la lista en memoria (`TasksViewModel.visibleTasks`) sin modificar los datos originales ni realizar llamadas redundantes a la API:
+
+- **Controles de búsqueda y filtro ([`task_search_controls.dart`](lib/features/tasks/presentation/task_search_controls.dart))**:
+  - Campo **Buscar por título** (`TextEditingController` preservado en `StatefulWidget`, insensible a mayúsculas/minúsculas).
+  - Filtro de estado **Solo pendientes** (`FilterChip`) y filtros de prioridad (`Alta`, `Media`, `Baja` mediante `ChoiceChip`).
+  - Acción **Limpiar filtros** que restablece el texto y las condiciones activas.
+- **Estado sin coincidencias**: distingue entre una API vacía y un filtro sin resultados mostrando `'No hay resultados para estos filtros.'`.
+- **Accesibilidad básica**:
+  - `tooltip` descriptivos en botones de icono (`Actualizar tareas`, `Configuración`, `Limpiar búsqueda`).
+  - `Semantics` y `semanticLabel` en [`TaskCard`](lib/features/tasks/presentation/task_card.dart), acompañando siempre el color con texto (`Completada` / `Pendiente`) e icono distintivo.

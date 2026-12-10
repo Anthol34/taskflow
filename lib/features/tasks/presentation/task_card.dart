@@ -10,16 +10,27 @@ class TaskCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: ListTile(
-        onTap: onTap,
-        leading: Icon(
-          task.isCompleted ? Icons.check_circle : Icons.radio_button_unchecked,
-          color: task.isCompleted ? Colors.green : null,
+    final statusLabel = task.isCompleted ? 'Completada' : 'Pendiente';
+
+    return Semantics(
+      button: onTap != null,
+      label: '${task.title}, prioridad ${task.priority}, estado $statusLabel',
+      child: Card(
+        child: ListTile(
+          onTap: onTap,
+          leading: Icon(
+            task.isCompleted
+                ? Icons.check_circle
+                : Icons.radio_button_unchecked,
+            color: task.isCompleted ? Colors.green : null,
+            semanticLabel: statusLabel,
+          ),
+          title: Text(task.title),
+          subtitle: Text(
+            '${task.priority} · $statusLabel · ${task.description}',
+          ),
+          trailing: const Icon(Icons.chevron_right),
         ),
-        title: Text(task.title),
-        subtitle: Text('${task.priority} · ${task.description}'),
-        trailing: const Icon(Icons.chevron_right),
       ),
     );
   }

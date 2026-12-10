@@ -17,6 +17,9 @@ class TasksViewModel extends ChangeNotifier {
   String? _errorMessage;
   int? _statusCode;
   Future<void>? _inFlightLoad;
+  String _query = '';
+  bool _onlyPending = false;
+  String? _priorityFilter;
 
   List<Task> get tasks => List.unmodifiable(_tasks);
   bool get isLoading => _isLoading;
@@ -24,6 +27,43 @@ class TasksViewModel extends ChangeNotifier {
   String? get errorMessage => _errorMessage;
   int? get statusCode => _statusCode;
   bool get isEmpty => !_isLoading && _errorMessage == null && _tasks.isEmpty;
+  String get query => _query;
+  bool get onlyPending => _onlyPending;
+  String? get priorityFilter => _priorityFilter;
+  bool get hasActiveFilters =>
+      _query.trim().isNotEmpty || _onlyPending || _priorityFilter != null;
+
+  List<Task> get visibleTasks => _tasks.where((task) {
+    final matchesText = task.title.toLowerCase().contains(
+      _query.trim().toLowerCase(),
+    );
+    final matchesState = !_onlyPending || !task.isCompleted;
+    final matchesPriority =
+        _priorityFilter == null || task.priority == _priorityFilter;
+    return matchesText && matchesState && matchesPriority;
+  }).toList();
+
+  void setQuery(String value) {
+    _query = value;
+    notifyListeners();
+  }
+
+  void setOnlyPending(bool value) {
+    _onlyPending = value;
+    notifyListeners();
+  }
+
+  void setPriorityFilter(String? value) {
+    _priorityFilter = value;
+    notifyListeners();
+  }
+
+  void clearFilters() {
+    _query = '';
+    _onlyPending = false;
+    _priorityFilter = null;
+    notifyListeners();
+  }
 
   Future<void> loadTasks() {
     if (_inFlightLoad != null) return _inFlightLoad!;
